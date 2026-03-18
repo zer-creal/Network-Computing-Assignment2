@@ -29,7 +29,12 @@ int main()
 	test();
 #endif
 	std::string str;
+
+	std::cout << "Please enter English characters: " << std::endl;
 	std::cin >> str;
+	std::cout << std::endl;
+
+
 	// 随机生成空闲位数
 	auto seed = std::chrono::high_resolution_clock::now().time_since_epoch().count();
 	std::mt19937 rng(seed);
@@ -41,7 +46,7 @@ int main()
 	int allvoltcnt = (blank + ALLDIGITCOUNT) * str.length() + ALLDIGITCOUNT;
 	double* volt_res = new double[allvoltcnt] ;
 	rs232c_encode(volt_res, allvoltcnt, (char*)str.c_str(), str.length());
-	std::cout << "The sequence of volt is following:" << std::endl;
+	std::cout << "Voltage sequence:" << std::endl;
 	for (int i = 0;i < allvoltcnt;i++) {
 		std::cout << volt_res[i] << "V " ;
 	}
@@ -50,9 +55,15 @@ int main()
 	char* res = new char[str.length() + 1];
 	res[str.length()] = '\0';
 
-	int x = rs232c_decode(res, str.length(), volt_res, allvoltcnt);
-	std::cout << std::endl << "The result of encoding:" <<
+	std::cout << std::endl;
+	int decoded_length = rs232c_decode(res, str.length(), volt_res, allvoltcnt);
+	std::cout << std::endl << "Decoded result:" <<
 		 res << std::endl;
+	std::cout << "Decoded length: " << decoded_length << std::endl;
+
+	// Free memory
+	delete[] volt_res;
+	delete[] res;
 
 	return 0;
 }
